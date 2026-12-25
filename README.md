@@ -8,7 +8,7 @@ Double click RMS_GUI.jar
 ## Login
 You can use test data for the first time. You can add new staff when you log in as manager.
 ### Manager
-- ID:8696 Password:Giri123
+- ID:1000 Password:Java
 
 ### Staff
 - ID:1111 Password:password

@@ -1,0 +1,4 @@
+bin/
+*.class
+dataFiles/temp.txt
+dataFiles/receipts/
