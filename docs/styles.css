@@ -129,6 +129,16 @@ h2 { margin: 0 0 14px; }
 .stat-card span { color: #baaF9d; }
 .stat-card strong { display: block; margin-top: 8px; font-size: 28px; }
 .admin-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+.admin-tabs { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.admin-tab { border: 0; border-bottom: 3px solid transparent; padding: 11px 14px; background: transparent; color: var(--muted); font-weight: 700; }
+.admin-tab.active { color: var(--wine); border-bottom-color: var(--wine); }
+.admin-panel { display: none; }
+.admin-panel.active { display: block; }
+.menu-management-card { min-height: 150px; }
+.menu-management-card .order-actions { justify-content: space-between; }
+.report-panel { display: grid; gap: 10px; }
+.report-row { display: flex; justify-content: space-between; gap: 16px; padding: 14px 16px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
+.field select { width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 4px; padding: 0 12px; background: white; }
 .user-list { display: grid; gap: 8px; }
 .user-card { display: flex; justify-content: space-between; align-items: center; }
 

@@ -239,8 +239,36 @@ function renderAdmin() {
   $("#adminUsers").innerHTML = state.users.map((userItem) => `
     <div class="user-card">
       <div><strong>${escapeHtml(userItem.name)}</strong><br><span class="order-meta">ID ${escapeHtml(userItem.id)} · ${escapeHtml(userItem.role)}</span></div>
+      ${userItem.id !== "1000" ? '<button class="button ghost" data-delete-user="' + escapeHtml(userItem.id) + '">Delete</button>' : ""}
     </div>
   `).join("");
+  $("#adminMenu").innerHTML = state.menu.map((item) => `
+    <article class="menu-card menu-management-card">
+      <div><p class="eyebrow">${escapeHtml(item.category)}</p><h3>${escapeHtml(item.name)}</h3></div>
+      <div class="order-actions">
+        <strong class="price">${money(item.price)}</strong>
+        <button class="button ghost" data-edit-menu="${item.id}">Edit</button>
+        <button class="button ghost" data-delete-menu="${item.id}">Delete</button>
+      </div>
+    </article>
+  `).join("");
+  renderSalesReport();
+}
+
+function renderSalesReport() {
+  const paid = state.orders.filter((order) => order.status === "Paid");
+  const canceled = state.orders.filter((order) => order.status === "Canceled");
+  const open = state.orders.filter((order) => order.status === "Open");
+  const paidSales = paid.reduce((total, order) => total + order.total, 0);
+  const canceledSales = canceled.reduce((total, order) => total + order.total, 0);
+  $("#salesReport").innerHTML = `
+    <div class="report-row"><span>Paid orders</span><strong>${paid.length}</strong></div>
+    <div class="report-row"><span>Paid sales</span><strong>${money(paidSales)}</strong></div>
+    <div class="report-row"><span>Open orders</span><strong>${open.length}</strong></div>
+    <div class="report-row"><span>Canceled orders</span><strong>${canceled.length}</strong></div>
+    <div class="report-row"><span>Canceled value</span><strong>${money(canceledSales)}</strong></div>
+    <button class="button" id="downloadReportButton">Download sales report</button>
+  `;
 }
 
 function setOrderStatus(orderId, status) {
@@ -323,6 +351,87 @@ function addUser(event) {
   toast("User added");
 }
 
+function openMenuDialog(itemId = null) {
+  const item = itemId ? state.menu.find((menuItem) => menuItem.id === Number(itemId)) : null;
+  $("#menuDialogTitle").textContent = item ? "Edit menu item" : "Add menu item";
+  $("#editMenuId").value = item ? item.id : "";
+  $("#menuItemName").value = item ? item.name : "";
+  $("#menuItemPrice").value = item ? item.price : "";
+  $("#menuItemCategory").value = item ? item.category : "Main";
+  $("#menuError").textContent = "";
+  $("#menuDialog").showModal();
+}
+
+function saveMenuItem(event) {
+  event.preventDefault();
+  const idValue = $("#editMenuId").value;
+  const name = $("#menuItemName").value.trim();
+  const price = Number($("#menuItemPrice").value);
+  const category = $("#menuItemCategory").value;
+  if(!name || price < 0) {
+    $("#menuError").textContent = "Enter a valid name and price.";
+    return;
+  }
+  if(idValue) {
+    const item = state.menu.find((menuItem) => menuItem.id === Number(idValue));
+    if(item) Object.assign(item, { name, price, category });
+  } else {
+    const id = state.menu.length ? Math.max(...state.menu.map((item) => item.id)) + 1 : 1;
+    state.menu.push({ id, name, price, category });
+  }
+  save();
+  $("#menuDialog").close();
+  renderAdmin();
+  renderMenu();
+  toast("Menu item saved");
+}
+
+function closeAllOrders() {
+  let changed = 0;
+  state.orders.forEach((order) => {
+    if(order.status === "Open") {
+      order.status = "Paid";
+      changed++;
+    }
+  });
+  save();
+  renderAdmin();
+  toast(changed + " orders marked paid");
+}
+
+function deleteUser(userId) {
+  if(state.currentUser && state.currentUser.id === userId) return;
+  if(!confirm("Delete this user?")) return;
+  state.users = state.users.filter((user) => user.id !== userId);
+  save();
+  renderAdmin();
+  toast("User deleted");
+}
+
+function downloadSalesReport() {
+  const paid = state.orders.filter((order) => order.status === "Paid");
+  const canceled = state.orders.filter((order) => order.status === "Canceled");
+  const open = state.orders.filter((order) => order.status === "Open");
+  const paidSales = paid.reduce((total, order) => total + order.total, 0);
+  const report = [
+    "VALENTINO SALES REPORT",
+    "Paid orders: " + paid.length,
+    "Paid sales: " + money(paidSales),
+    "Open orders: " + open.length,
+    "Canceled orders: " + canceled.length,
+    "",
+    ...state.orders.map((order) =>
+      "Order #" + order.id + " | " + order.customerName + " | " +
+      order.status + " | " + money(order.total))
+  ].join("\n");
+  const url = URL.createObjectURL(new Blob([report], { type: "text/plain" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "valentino-sales-report.txt";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 $$(".nav-button").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
 $("#brandButton").addEventListener("click", () => setView("menu"));
 $("#openCartButton").addEventListener("click", () => openCart(true));
@@ -334,6 +443,9 @@ $("#logoutButton").addEventListener("click", logout);
 $("#loginForm").addEventListener("submit", login);
 $("#addUserButton").addEventListener("click", () => $("#userDialog").showModal());
 $("#userForm").addEventListener("submit", addUser);
+$("#addMenuButton").addEventListener("click", () => openMenuDialog());
+$("#menuForm").addEventListener("submit", saveMenuItem);
+$("#closeAllOrdersButton").addEventListener("click", closeAllOrders);
 $("#closeReceiptButton").addEventListener("click", () => $("#receiptDialog").close());
 $("#printReceiptButton").addEventListener("click", () => window.print());
 
@@ -356,7 +468,29 @@ document.addEventListener("click", (event) => {
   if(receiptButton) showReceipt(receiptButton.dataset.receipt);
   const statusButton = event.target.closest("[data-status]");
   if(statusButton) setOrderStatus(statusButton.dataset.status, statusButton.dataset.statusValue);
+  const editMenuButton = event.target.closest("[data-edit-menu]");
+  if(editMenuButton) openMenuDialog(editMenuButton.dataset.editMenu);
+  const deleteMenuButton = event.target.closest("[data-delete-menu]");
+  if(deleteMenuButton) {
+    if(confirm("Delete this menu item?")) {
+      state.menu = state.menu.filter((item) => item.id !== Number(deleteMenuButton.dataset.deleteMenu));
+      save();
+      renderAdmin();
+      renderMenu();
+    }
+  }
+  const deleteUserButton = event.target.closest("[data-delete-user]");
+  if(deleteUserButton) deleteUser(deleteUserButton.dataset.deleteUser);
+  const downloadButton = event.target.closest("#downloadReportButton");
+  if(downloadButton) downloadSalesReport();
 });
+
+$$(".admin-tab").forEach((button) => button.addEventListener("click", () => {
+  $$(".admin-tab").forEach((tab) => tab.classList.remove("active"));
+  $$(".admin-panel").forEach((panel) => panel.classList.remove("active"));
+  button.classList.add("active");
+  $("#admin" + button.dataset.adminTab.charAt(0).toUpperCase() + button.dataset.adminTab.slice(1) + "Panel").classList.add("active");
+}));
 
 renderAccount();
 renderCart();

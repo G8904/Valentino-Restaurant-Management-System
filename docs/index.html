@@ -59,15 +59,33 @@
         <button class="button" id="addUserButton">Add user</button>
       </div>
       <div class="admin-stats" id="adminStats"></div>
-      <div class="admin-layout">
-        <div>
+      <div class="admin-tabs" role="tablist">
+        <button class="admin-tab active" data-admin-tab="orders">Orders</button>
+        <button class="admin-tab" data-admin-tab="users">Users</button>
+        <button class="admin-tab" data-admin-tab="menu">Menu items</button>
+        <button class="admin-tab" data-admin-tab="sales">Sales & reports</button>
+      </div>
+      <div id="adminOrdersPanel" class="admin-panel active">
+        <div class="section-heading">
           <h2>All orders</h2>
-          <div id="adminOrders" class="order-list"></div>
+          <button class="button ghost" id="closeAllOrdersButton">Close all orders</button>
         </div>
-        <div>
-          <h2>Users</h2>
-          <div id="adminUsers" class="user-list"></div>
+        <div id="adminOrders" class="order-list"></div>
+      </div>
+      <div id="adminUsersPanel" class="admin-panel">
+        <h2>Users</h2>
+        <div id="adminUsers" class="user-list"></div>
+      </div>
+      <div id="adminMenuPanel" class="admin-panel">
+        <div class="section-heading">
+          <h2>Menu items</h2>
+          <button class="button" id="addMenuButton">Add menu item</button>
         </div>
+        <div id="adminMenu" class="menu-grid"></div>
+      </div>
+      <div id="adminSalesPanel" class="admin-panel">
+        <h2>Sales & payments</h2>
+        <div id="salesReport" class="report-panel"></div>
       </div>
     </section>
   </main>
@@ -127,6 +145,32 @@
       <label class="check-field"><input id="newUserManager" type="checkbox"> Manager account</label>
       <p class="form-error" id="userError"></p>
       <button class="button full" value="default">Create user</button>
+    </form>
+  </dialog>
+
+  <dialog id="menuDialog">
+    <form method="dialog" id="menuForm">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Menu management</p>
+          <h2 id="menuDialogTitle">Add menu item</h2>
+        </div>
+        <button class="icon-button" value="cancel" aria-label="Close">&times;</button>
+      </div>
+      <input id="editMenuId" type="hidden">
+      <label class="field"><span>Item name</span><input id="menuItemName" required></label>
+      <label class="field"><span>Price</span><input id="menuItemPrice" required type="number" min="0" step="0.01"></label>
+      <label class="field">
+        <span>Category</span>
+        <select id="menuItemCategory" required>
+          <option>Main</option>
+          <option>Drink</option>
+          <option>Alcohol</option>
+          <option>Dessert</option>
+        </select>
+      </label>
+      <p class="form-error" id="menuError"></p>
+      <button class="button full" value="default">Save menu item</button>
     </form>
   </dialog>
 
