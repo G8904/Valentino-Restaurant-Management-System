@@ -6,10 +6,6 @@ https://g8904.github.io/Valentino-Restaurant-Management-System/
 The browser app supports customer ordering, carts, staff/admin login, multiple orders, admin order control, receipts, and user creation. Demo manager login: `1000` / `Java`.
 
 ## Execute
-
-website :- https://projectworlds.in
-
-Youtube :- https://youtu.be/6iB4-3c0cxc
 Double click RMS_GUI.jar
 ## Login
 You can use test data for the first time. You can add new staff when you log in as manager.
