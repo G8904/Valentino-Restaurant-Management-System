@@ -1,4 +1,10 @@
 # Resutaurant Management System (RMS)
+## Web app
+Open the GitHub Pages live version after Pages is enabled:
+https://g8904.github.io/Valentino-Restaurant-Management-System/
+
+The browser app supports customer ordering, carts, staff/admin login, multiple orders, admin order control, receipts, and user creation. Demo manager login: `1000` / `Java`.
+
 ## Execute
 
 website :- https://projectworlds.in

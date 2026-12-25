@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17130f">
+  <title>Valentino Restaurant</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" id="brandButton" aria-label="Go to menu">
+      <span class="brand-mark">V</span>
+      <span>Valentino</span>
+    </button>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="nav-button active" data-view="menu">Menu</button>
+      <button class="nav-button" data-view="orders">My orders</button>
+      <button class="nav-button admin-only" data-view="admin" hidden>Admin</button>
+    </nav>
+    <div class="account">
+      <span id="userLabel">Guest</span>
+      <button class="button ghost" id="loginButton">Login</button>
+      <button class="button ghost" id="logoutButton" hidden>Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="menuView" class="view active">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Fresh from the kitchen</p>
+          <h1>Choose something delicious</h1>
+        </div>
+        <button class="button cart-button" id="openCartButton">
+          Cart <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+      <div class="filter-row" id="menuFilters"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <section id="ordersView" class="view">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Order history</p>
+          <h1>My orders</h1>
+        </div>
+      </div>
+      <div id="customerOrders" class="order-list"></div>
+    </section>
+
+    <section id="adminView" class="view">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Restaurant control</p>
+          <h1>Admin panel</h1>
+        </div>
+        <button class="button" id="addUserButton">Add user</button>
+      </div>
+      <div class="admin-stats" id="adminStats"></div>
+      <div class="admin-layout">
+        <div>
+          <h2>All orders</h2>
+          <div id="adminOrders" class="order-list"></div>
+        </div>
+        <div>
+          <h2>Users</h2>
+          <div id="adminUsers" class="user-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer-backdrop" id="cartBackdrop" hidden></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>Your cart</h2>
+      <button class="icon-button" id="closeCartButton" aria-label="Close cart">&times;</button>
+    </div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-footer">
+      <div class="total-row"><span>Total</span><strong id="cartTotal">$0.00</strong></div>
+      <label class="field">
+        <span>Table or customer name</span>
+        <input id="customerName" maxlength="40" placeholder="Guest">
+      </label>
+      <button class="button full" id="checkoutButton">Place order</button>
+    </div>
+  </aside>
+
+  <dialog id="loginDialog">
+    <form method="dialog" id="loginForm">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Welcome back</p>
+          <h2>Login</h2>
+        </div>
+        <button class="icon-button" value="cancel" aria-label="Close">&times;</button>
+      </div>
+      <label class="field">
+        <span>User ID</span>
+        <input id="loginId" required inputmode="numeric" placeholder="1000">
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input id="loginPassword" required type="password" placeholder="Password">
+      </label>
+      <p class="form-error" id="loginError"></p>
+      <button class="button full" id="loginSubmit" value="default">Login</button>
+      <p class="demo-credentials">Demo manager: <strong>1000</strong> / <strong>Java</strong></p>
+    </form>
+  </dialog>
+
+  <dialog id="userDialog">
+    <form method="dialog" id="userForm">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Admin action</p>
+          <h2>Add user</h2>
+        </div>
+        <button class="icon-button" value="cancel" aria-label="Close">&times;</button>
+      </div>
+      <label class="field"><span>User ID</span><input id="newUserId" required inputmode="numeric"></label>
+      <label class="field"><span>Name</span><input id="newUserName" required></label>
+      <label class="field"><span>Password</span><input id="newUserPassword" required type="password"></label>
+      <label class="check-field"><input id="newUserManager" type="checkbox"> Manager account</label>
+      <p class="form-error" id="userError"></p>
+      <button class="button full" value="default">Create user</button>
+    </form>
+  </dialog>
+
+  <dialog id="receiptDialog">
+    <div class="receipt" id="receiptContent"></div>
+    <div class="receipt-actions">
+      <button class="button ghost" id="closeReceiptButton">Close</button>
+      <button class="button" id="printReceiptButton">Print receipt</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
