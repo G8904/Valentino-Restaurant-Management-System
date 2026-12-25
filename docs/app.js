@@ -31,6 +31,11 @@ let state = saved || {
   currentUser: null
 };
 
+if(!state.guestId) {
+  state.guestId = "guest-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  save();
+}
+
 let activeCategory = "All";
 
 const $ = (selector) => document.querySelector(selector);
@@ -159,6 +164,7 @@ function placeOrder() {
     id: state.orders.length ? Math.max(...state.orders.map((item) => item.id)) + 1 : 1,
     customerName,
     userId: state.currentUser ? state.currentUser.id : null,
+    guestId: state.currentUser ? null : state.guestId,
     status: "Open",
     createdAt: new Date().toISOString(),
     items: state.cart.map((item) => ({ ...item })),
@@ -205,10 +211,12 @@ function renderCustomerOrders() {
   let orders = state.orders;
   if(state.currentUser)
     orders = orders.filter((order) => order.userId === state.currentUser.id);
+  else
+    orders = orders.filter((order) => order.guestId === state.guestId);
 
   $("#customerOrders").innerHTML = orders.length
     ? orders.map((order) => orderCard(order)).join("")
-    : '<div class="empty">Place an order to see it here. As a guest, login with the admin account to manage it.</div>';
+    : '<div class="empty">No orders in this browser session yet. Add items to the cart and place an order.</div>';
 }
 
 function renderAdmin() {
